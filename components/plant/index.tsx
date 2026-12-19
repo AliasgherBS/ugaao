@@ -63,7 +63,8 @@ export default function Plant({
 
   return (
     <svg
-      viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
+      /* cropped to where the plants actually are, so they fill the frame */
+      viewBox={`0 ${VIEW_H - 214} ${VIEW_W} 192`}
       className={['plant', className].filter(Boolean).join(' ')}
       role="img"
       aria-label={label ?? 'Your plant'}

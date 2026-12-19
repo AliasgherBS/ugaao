@@ -1,12 +1,9 @@
-import ThemeToggle from '../components/theme-toggle.tsx';
+import App from '../components/app.tsx';
 
 export default function Home() {
   return (
     <main className="shell">
-      <header className="topbar">
-        <span className="wordmark">ugaao</span>
-        <ThemeToggle />
-      </header>
+      <App />
     </main>
   );
 }
