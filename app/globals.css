@@ -13,6 +13,7 @@
   --soil: #8a6a4b;
   --bloom: #e8845b;
   --warn-ink: #8a6a1e;
+  --petal: #ffffff;
 
   --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-time: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, monospace;
@@ -42,6 +43,7 @@
     --soil: #a68257;
     --bloom: #f09a72;
     --warn-ink: #c9a54e;
+    --petal: #edf1e6;
     color-scheme: dark;
   }
 }
@@ -58,6 +60,7 @@
   --soil: #8a6a4b;
   --bloom: #e8845b;
   --warn-ink: #8a6a1e;
+  --petal: #ffffff;
   color-scheme: light;
 }
 
@@ -73,6 +76,7 @@
   --soil: #a68257;
   --bloom: #f09a72;
   --warn-ink: #c9a54e;
+  --petal: #edf1e6;
   color-scheme: dark;
 }
 
@@ -333,4 +337,59 @@ p {
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
+}
+
+/* ---------- the plant, §8.6 ---------- */
+
+.plant {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.plant-body {
+  transform-origin: 100px 206px;
+  transition:
+    transform 800ms var(--ease),
+    filter 800ms var(--ease);
+}
+
+.plant-body.droop {
+  transition-duration: 1200ms;
+}
+
+.plant-breathe {
+  transform-origin: 100px 206px;
+  animation: breathe 4s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.012);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plant-breathe {
+    animation: none;
+  }
+}
+
+.plant-stage {
+  position: relative;
+  height: 46vh;
+  min-height: 240px;
+  max-height: 420px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transition: transform 600ms var(--ease);
+}
+
+.in-session .plant-stage {
+  transform: scale(1.08);
 }
