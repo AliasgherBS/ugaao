@@ -1,49 +1,336 @@
+/* Ugaao — one stylesheet, hand written. PLAN.md §8.4, §8.5.
+   No colour may be hardcoded in a component. Everything is a token. */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #f6f4ee;
+  --surface: #ffffff;
+  --line: #e3dfd3;
+  --text: #1f2419;
+  --text-soft: #5e6657;
+  --text-faint: #677060;
+  --leaf: #4c7a3f;
+  --leaf-soft: #e8f0e3;
+  --soil: #8a6a4b;
+  --bloom: #e8845b;
+  --warn-ink: #8a6a1e;
+
+  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-time: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, monospace;
+
+  /* session dimming, §8.2 — a multiplier, never a token swap */
+  --dim: 1;
+  --bg-shade: 0;
+
+  --r-sm: 8px;
+  --r-md: 14px;
+  --r-lg: 20px;
+
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --bg: #12150f;
+    --surface: #1a1e16;
+    --line: #2b3126;
+    --text: #e9ede3;
+    --text-soft: #9aa193;
+    --text-faint: #7a836f;
+    --leaf: #7fb06a;
+    --leaf-soft: #1f2a1b;
+    --soil: #a68257;
+    --bloom: #f09a72;
+    --warn-ink: #c9a54e;
+    color-scheme: dark;
   }
 }
 
-html {
-  height: 100%;
+[data-theme="light"] {
+  --bg: #f6f4ee;
+  --surface: #ffffff;
+  --line: #e3dfd3;
+  --text: #1f2419;
+  --text-soft: #5e6657;
+  --text-faint: #677060;
+  --leaf: #4c7a3f;
+  --leaf-soft: #e8f0e3;
+  --soil: #8a6a4b;
+  --bloom: #e8845b;
+  --warn-ink: #8a6a1e;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #12150f;
+  --surface: #1a1e16;
+  --line: #2b3126;
+  --text: #e9ede3;
+  --text-soft: #9aa193;
+  --text-faint: #7a836f;
+  --leaf: #7fb06a;
+  --leaf-soft: #1f2a1b;
+  --soil: #a68257;
+  --bloom: #f09a72;
+  --warn-ink: #c9a54e;
+  color-scheme: dark;
+}
+
+/* ---------- reset ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 html,
 body {
-  max-width: 100vw;
-  overflow-x: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
 }
 
-* {
-  box-sizing: border-box;
+/* The session shade, §8.2: the page darkens by 6% rather than swapping tokens. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: #000;
+  opacity: var(--bg-shade);
+  pointer-events: none;
+  transition: opacity 600ms var(--ease);
+  z-index: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: none;
+  cursor: pointer;
   padding: 0;
-  margin: 0;
 }
 
 a {
   color: inherit;
+}
+
+svg {
+  display: block;
+}
+
+:focus-visible {
+  outline: 2px solid var(--leaf);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ---------- type scale, §8.5 ---------- */
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+h1 {
+  font-size: 24px;
+}
+h2 {
+  font-size: 20px;
+}
+h3 {
+  font-size: 17px;
+}
+
+p {
+  margin: 0 0 12px;
+}
+
+.muted {
+  color: var(--text-soft);
+}
+.faint {
+  color: var(--text-faint);
+  font-size: 13px;
+}
+
+/* ---------- layout, §8.2 ---------- */
+
+.shell {
+  position: relative;
+  z-index: 1;
+  max-width: 100%;
+  padding: 0 20px 72px;
+  margin: 0 auto;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.wordmark {
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--text);
   text-decoration: none;
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
+.wordmark span {
+  color: var(--leaf);
+}
+
+.stage {
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.section {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding-top: 48px;
+  transition: opacity 600ms var(--ease);
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+  margin-bottom: 20px;
+}
+
+.dimmed {
+  opacity: 0.2;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ---------- controls ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 15px;
+  transition:
+    background 160ms var(--ease),
+    border-color 160ms var(--ease),
+    transform 160ms var(--ease);
+}
+
+.btn:hover {
+  border-color: var(--leaf);
+}
+
+.btn:active {
+  transform: scale(0.985);
+}
+
+.btn-primary {
+  min-height: 56px;
+  width: 100%;
+  background: var(--leaf);
+  border-color: var(--leaf);
+  color: var(--bg);
+  font-size: 17px;
+}
+
+.btn-primary:hover {
+  filter: brightness(1.06);
+}
+
+.btn-quiet {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-soft);
+}
+
+.btn-quiet:hover {
+  color: var(--text);
+  border-color: var(--line);
+}
+
+.btn-icon {
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 999px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 18px;
+}
+
+@media (min-width: 480px) {
+  .shell {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+}
+
+@media (min-width: 768px) {
+  .stage {
+    max-width: 600px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .stage {
+    max-width: 680px;
+  }
+  .section {
+    padding-top: 64px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
   }
 }
