@@ -12,6 +12,7 @@ import TechniquePicker from './technique-picker.tsx';
 import TimerDisplay from './timer-display.tsx';
 import SessionControls from './session-controls.tsx';
 import ThemeToggle from './theme-toggle.tsx';
+import SoundSettings from './sound-settings.tsx';
 import { Leaf } from './icons.tsx';
 import {
   addPlant,
@@ -33,6 +34,9 @@ import {
   type Session,
 } from '../lib/client/session.ts';
 import { watchPresence } from '../lib/client/presence.ts';
+import { createAmbience, type AmbienceController } from '../lib/client/audio.ts';
+import { createFavicon, type FaviconController } from '../lib/client/favicon.ts';
+import { createWakeLock, type WakeLockController } from '../lib/client/wakelock.ts';
 import { SIMPLE, flowtimeBreakMinutes, isOpenEnded, runnableById } from '../lib/techniques.ts';
 import { newId } from '../lib/ids.ts';
 import type { Ambience, Plant as PlantRecord, SpeciesId, Technique } from '../lib/types.ts';
@@ -76,6 +80,10 @@ export default function App() {
   const [away, setAway] = useState(false);
   const sessionRef = useRef<Session | null>(null);
   sessionRef.current = session;
+
+  const ambience = useRef<AmbienceController | null>(null);
+  const favicon = useRef<FaviconController | null>(null);
+  const wakeLock = useRef<WakeLockController | null>(null);
 
   const settings = store.settings;
   const [species, setSpecies] = useState<SpeciesId>(settings.defaultSpecies);
@@ -121,6 +129,11 @@ export default function App() {
         (reason === 'complete'
           ? current.startedAt + current.pausedAccumulatedMs + scheduleMs(current.phases) / current.speed
           : Date.now());
+      ambience.current?.stop();
+      ambience.current = null;
+      wakeLock.current?.release();
+      favicon.current?.restore();
+
       const ended = endSession(current, endAt, reason);
       const r = resolve(ended, endAt);
       const minutes = Math.round(r.workElapsedMs / 60_000);
@@ -174,6 +187,7 @@ export default function App() {
           if (current.status === 'running') {
             setSession(pauseSession(current, effect.at, 'away'));
             setAway(true);
+            ambience.current?.suspend();
           }
           return;
         }
@@ -184,6 +198,7 @@ export default function App() {
         }
         setSession(resumeSession(current, effect.at));
         setAway(false);
+        ambience.current?.resume();
       },
       () => setNow(Date.now()),
     );
@@ -208,6 +223,15 @@ export default function App() {
       if (!over?.preview) {
         setSettings({ defaultSpecies: species, defaultTechniqueId: t.id });
       }
+
+      const current = getStore().settings;
+      ambience.current = createAmbience();
+      void ambience.current.start(current.ambience, current.volume);
+      if (current.wakeLock) {
+        wakeLock.current = wakeLock.current ?? createWakeLock();
+        void wakeLock.current.request();
+      }
+      favicon.current = favicon.current ?? createFavicon();
     },
     [species, technique],
   );
@@ -218,8 +242,10 @@ export default function App() {
     if (current.status === 'paused') {
       setSession(resumeSession(current, Date.now()));
       setAway(false);
+      ambience.current?.resume();
     } else {
       setSession(pauseSession(current, Date.now(), 'user'));
+      ambience.current?.suspend();
     }
   }, []);
 
@@ -244,6 +270,32 @@ export default function App() {
     document.documentElement.style.setProperty('--bg-shade', running ? '0.06' : '0');
     return () => document.documentElement.style.setProperty('--bg-shade', '0');
   }, [running]);
+
+  useEffect(() => {
+    if (!running) return;
+    ambience.current?.setPreset(settings.ambience);
+  }, [running, settings.ambience]);
+
+  useEffect(() => {
+    if (!running) return;
+    ambience.current?.setVolume(settings.volume);
+  }, [running, settings.volume]);
+
+  useEffect(() => {
+    if (!running || !resolved) {
+      favicon.current?.restore();
+      return;
+    }
+    favicon.current?.update(resolved.progress, session?.status === 'paused');
+  }, [running, resolved?.progress, session?.status]);
+
+  useEffect(() => {
+    return () => {
+      ambience.current?.stop();
+      wakeLock.current?.release();
+      favicon.current?.restore();
+    };
+  }, []);
 
   const cycleAmbience = useCallback(() => {
     const i = AMBIENCE_ORDER.indexOf(getStore().settings.ambience);
@@ -344,6 +396,13 @@ export default function App() {
               <Leaf size={20} />
               Start
             </button>
+
+            <SoundSettings
+              ambience={settings.ambience}
+              volume={settings.volume}
+              onAmbience={(a) => setSettings({ ambience: a })}
+              onVolume={(v) => setSettings({ volume: v })}
+            />
 
             {storageOff && (
               <p className="faint notice">Your browser is not saving anything. The timer still works.</p>
