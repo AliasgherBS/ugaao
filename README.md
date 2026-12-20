@@ -79,56 +79,66 @@ no key to rotate and nothing in this repository that needs protecting.
 
 ## To go live
 
-None of this has been done. `gh` and `vercel` are not installed on this machine and
-nobody is authenticated, so the repository does not exist on GitHub and the project does
-not exist on Vercel. These are the exact remaining steps, in order, from the project
-root.
+None of this has been done, and the tooling assumed by the usual recipe is not here.
+Checked on this machine: no `gh` on PATH and nothing under `winget list --id GitHub.cli`,
+no global `vercel`, no `~/.vercel`, no `%APPDATA%\GitHub CLI`, and no git remote on this
+repository.
 
-The Vercel account itself is reachable and has been checked: it is the team
-`aliasgherbs-projects`, the same one that hosts `ruko-zara`. There is no `ugaao`
-project in it yet, so `vercel link` below will offer to create one.
+The Vercel account itself is fine. It is the team `aliasgherbs-projects`, the same one
+that hosts `ruko-zara`. There is no `ugaao` project in it yet.
 
-One-time, if the tools are not installed:
+### 1. The GitHub repository, by hand
+
+There is no GitHub CLI and no token, so the repository has to be created in the browser:
+open <https://github.com/new>, name it `ugaao`, make it private, and create it **empty** —
+no README, no `.gitignore`, no licence, or the first push will be rejected.
+
+Then, from the project root. Note the branch here is `master`, not `main`:
 
 ```powershell
-winget install --id GitHub.cli
+git remote add origin https://github.com/<your-username>/ugaao.git
 ```
 
 ```powershell
-npm i -g vercel
+git push -u origin master
 ```
 
-Then:
+### 2. Vercel, with npx
+
+No global install is needed — `npx` runs the CLI straight from the registry:
 
 ```powershell
-gh auth login
-```
-
-```powershell
-vercel login
+npx vercel login
 ```
 
 ```powershell
-gh repo create ugaao --private --source=. --remote=origin --push
+npx vercel link --yes --project ugaao
 ```
 
 ```powershell
-vercel link --yes --project ugaao
+npx vercel --prod
+```
+
+### 3. The one environment variable
+
+Take the production URL that `--prod` prints, then set `NEXT_PUBLIC_SITE_URL` to it and
+redeploy, so the Open Graph image and the canonical URL point at the real host rather
+than the `ugaao.vercel.app` fallback baked into `app/layout.tsx`:
+
+```powershell
+npx vercel env add NEXT_PUBLIC_SITE_URL production
 ```
 
 ```powershell
-vercel --prod
+npx vercel --prod
 ```
 
-Take the production URL that last command prints, then set the one variable and redeploy
-so the Open Graph image points at the right host:
+It is not a secret. It is a public URL, and it is the only environment variable this
+project has.
 
-```powershell
-vercel env add NEXT_PUBLIC_SITE_URL production
-```
+### 4. Then actually use it
 
-```powershell
-vercel --prod
-```
-
-Finally, open the production URL and run one real session end to end.
+Open the production URL, pick a plant, and run one real twenty-five minute session end to
+end — staying in the tab, then deliberately leaving it for half a minute to watch the
+plant droop and the clock hold. That last part has never been seen through to completion
+by anything but a human, because the app pauses for an unattended browser by design.
