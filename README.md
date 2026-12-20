@@ -115,27 +115,25 @@ It is worth setting only if the site ever moves to a custom domain:
 vercel env add NEXT_PUBLIC_SITE_URL production
 ```
 
+## Where the code lives
+
+**<https://github.com/AliasgherBS/ugaao>** — private, 16 commits, branch `master`.
+
+It is private rather than public. To open it up:
+
+```powershell
+gh repo edit AliasgherBS/ugaao --visibility public --accept-visibility-change-consequences
+```
+
+Vercel does not read this repository. The deployment uploads from disk, so a
+push here does **not** redeploy — run `vercel --prod --yes` for that.
+
 ## Still to do
 
-**A GitHub repository.** There is no `gh` on this machine and no token, so the repo has
-to be made by hand: open <https://github.com/new>, name it `ugaao`, private, and create it
-**empty** — no README, no `.gitignore`, no licence, or the first push is rejected. Then,
-noting that the branch here is `master` and not `main`:
+**One real twenty-five minute session.** Open the live URL, pick a plant, start, and
+stay in the tab — then leave it for half a minute to watch the plant droop and the clock
+hold. Nothing but a person can finish that: the app pauses for an unattended browser on
+purpose, which is the one part of it that cannot be tested automatically.
 
-```powershell
-git remote add origin https://github.com/<your-username>/ugaao.git
-```
-
-```powershell
-git push -u origin master
-```
-
-Vercel does not need this. It is for the code having somewhere to live.
-
-**One real twenty-five minute session.** Open the live URL, pick a plant, start, and stay
-in the tab — then leave it for half a minute to watch the plant droop and the clock hold.
-Nothing but a person can finish that: the app pauses for an unattended browser on purpose,
-which is the one part of it that cannot be tested automatically.
-
-**A real phone.** The responsive pass was done on emulated viewports from 360px up, never
-on actual hardware.
+**A real phone.** The responsive pass was done on emulated viewports from 360px up,
+never on actual hardware.
