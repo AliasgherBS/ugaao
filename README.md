@@ -117,16 +117,23 @@ vercel env add NEXT_PUBLIC_SITE_URL production
 
 ## Where the code lives
 
-**<https://github.com/AliasgherBS/ugaao>** — private, 16 commits, branch `master`.
+**<https://github.com/AliasgherBS/ugaao>** — public, branch `master`.
 
-It is private rather than public. To open it up:
+The repository is connected to the Vercel project, so **a push to `master`
+deploys to production by itself**. Branches get their own preview URLs. There is
+nothing to run by hand:
 
 ```powershell
-gh repo edit AliasgherBS/ugaao --visibility public --accept-visibility-change-consequences
+git push
 ```
 
-Vercel does not read this repository. The deployment uploads from disk, so a
-push here does **not** redeploy — run `vercel --prod --yes` for that.
+A direct upload still works if you want to deploy something uncommitted, and it
+does not disturb the Git connection:
+
+```powershell
+vercel --prod --yes
+```
+
 
 ## Still to do
 
