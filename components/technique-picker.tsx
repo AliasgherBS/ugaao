@@ -8,22 +8,8 @@
    chosen technique will actually do. */
 
 import type { Technique } from '../lib/types.ts';
-import { SIMPLE, TIMER_TECHNIQUES, isOpenEnded } from '../lib/techniques.ts';
-import { expandSchedule, scheduleMs } from '../lib/client/session.ts';
+import { SIMPLE, TIMER_TECHNIQUES, scheduleSummary } from '../lib/techniques.ts';
 import { ChevronDown } from './icons.tsx';
-
-export function scheduleSummary(t: Technique): string {
-  if (isOpenEnded(t)) return 'Open-ended. Stop when you want to.';
-  const phases = expandSchedule(t);
-  const total = Math.round(scheduleMs(phases) / 60_000);
-  const work = phases.filter((p) => p.kind === 'work');
-  if (phases.length === 1) return `${phases[0].minutes} minutes`;
-  const first = phases[0].minutes;
-  const second = phases[1]?.minutes;
-  const cycles = work.length;
-  const shape = second ? `${first} on, ${second} off` : `${first} minutes`;
-  return cycles > 1 ? `${shape}, ${cycles} times — ${total} minutes in all` : `${shape}`;
-}
 
 export type TechniquePickerProps = {
   value: string;

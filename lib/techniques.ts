@@ -10,6 +10,7 @@
    Pure data. No browser APIs. */
 
 import type { Technique } from './types.ts';
+import { expandSchedule, scheduleMs } from './client/session.ts';
 
 /** The default. Not part of the library, because it is not a method. */
 export const SIMPLE: Technique = {
@@ -222,4 +223,18 @@ export function flowtimeBreakMinutes(workedMinutes: number): number {
   if (workedMinutes < 50) return 8;
   if (workedMinutes <= 90) return 10;
   return 15;
+}
+
+/** One line describing what a technique will actually do. */
+export function scheduleSummary(t: Technique): string {
+  if (t.isPlanning) return 'A way of choosing, not a schedule.';
+  if (isOpenEnded(t)) return 'Open-ended. Stop when you want to.';
+  const phases = expandSchedule(t);
+  const total = Math.round(scheduleMs(phases) / 60_000);
+  const work = phases.filter((p) => p.kind === 'work');
+  if (phases.length === 1) return `${phases[0].minutes} minutes`;
+  const shape = phases[1]
+    ? `${phases[0].minutes} on, ${phases[1].minutes} off`
+    : `${phases[0].minutes} minutes`;
+  return work.length > 1 ? `${shape}, ${work.length} times — ${total} minutes in all` : shape;
 }

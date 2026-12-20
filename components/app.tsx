@@ -13,6 +13,9 @@ import TimerDisplay from './timer-display.tsx';
 import SessionControls from './session-controls.tsx';
 import ThemeToggle from './theme-toggle.tsx';
 import SoundSettings from './sound-settings.tsx';
+import Library from './library.tsx';
+import Recommender from './recommender.tsx';
+import CustomTechnique from './custom-technique.tsx';
 import { Leaf } from './icons.tsx';
 import {
   addPlant,
@@ -78,6 +81,7 @@ export default function App() {
   const [now, setNow] = useState(0);
   const [finished, setFinished] = useState<Finished | null>(null);
   const [away, setAway] = useState(false);
+  const [panel, setPanel] = useState<'none' | 'recommender' | 'builder'>('none');
   const sessionRef = useRef<Session | null>(null);
   sessionRef.current = session;
 
@@ -389,8 +393,40 @@ export default function App() {
               value={technique.id}
               custom={store.customTechniques}
               onChange={setTechniqueId}
-              onCustomise={() => undefined}
+              onCustomise={() => setPanel(panel === 'builder' ? 'none' : 'builder')}
             />
+
+            <button
+              type="button"
+              className="link-btn centred"
+              onClick={() => setPanel(panel === 'recommender' ? 'none' : 'recommender')}
+            >
+              Not sure? Answer three questions
+            </button>
+
+            {panel === 'recommender' && (
+              <Recommender
+                onChoose={(t) => {
+                  if (!t.isPlanning) setTechniqueId(t.id);
+                  setPanel('none');
+                  if (t.isPlanning) {
+                    document.getElementById('ways')?.scrollIntoView({ behavior: 'smooth' });
+                  }
+                }}
+                onClose={() => setPanel('none')}
+              />
+            )}
+
+            {panel === 'builder' && (
+              <CustomTechnique
+                custom={store.customTechniques}
+                onSaved={(t) => {
+                  setTechniqueId(t.id);
+                  setPanel('none');
+                }}
+                onClose={() => setPanel('none')}
+              />
+            )}
 
             <button type="button" className="btn btn-primary" onClick={() => start()}>
               <Leaf size={20} />
@@ -413,6 +449,17 @@ export default function App() {
           </div>
         )}
       </section>
+
+      <div className={running ? 'sections dimmed' : 'sections'} aria-hidden={running}>
+        <Library
+          onRun={(t) => {
+            setTechniqueId(t.id);
+            start({ technique: t });
+            window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+          }}
+          onPlan={() => window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' })}
+        />
+      </div>
     </div>
   );
 }
