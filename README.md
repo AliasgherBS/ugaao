@@ -84,6 +84,10 @@ nobody is authenticated, so the repository does not exist on GitHub and the proj
 not exist on Vercel. These are the exact remaining steps, in order, from the project
 root.
 
+The Vercel account itself is reachable and has been checked: it is the team
+`aliasgherbs-projects`, the same one that hosts `ruko-zara`. There is no `ugaao`
+project in it yet, so `vercel link` below will offer to create one.
+
 One-time, if the tools are not installed:
 
 ```powershell
