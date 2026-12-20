@@ -32,6 +32,7 @@ import { useFlushOnHide, useMounted, useStore } from '../lib/client/use-store.ts
 import {
   awayOutlastedPhase,
   endSession,
+  expandSchedule,
   pauseSession,
   phaseLabel,
   resolve,
@@ -49,6 +50,28 @@ import { newId } from '../lib/ids.ts';
 import type { Ambience, Plant as PlantRecord, SpeciesId, Technique } from '../lib/types.ts';
 
 const IDLE_GROWTH = 0.45;
+
+/* W20 — the whole arc in thirty seconds, for anyone who will not wait 25 minutes.
+   Two work phases so a phase change is visible, and the schedule is compressed by
+   the session machine's own speed multiplier rather than by a different clock. */
+const PREVIEW_MS = 30_000;
+const PREVIEW_TECHNIQUE: Technique = {
+  id: 'preview',
+  name: 'Preview',
+  origin: 'A demonstration, not a method.',
+  summary: 'The whole arc in thirty seconds.',
+  body: '',
+  caveat: null,
+  phases: [
+    { kind: 'work', minutes: 25, label: 'focus' },
+    { kind: 'break', minutes: 5, label: 'break' },
+  ],
+  repeats: 2,
+  longBreak: null,
+  isPlanning: false,
+};
+const PREVIEW_AWAY_AT = 16_000;
+const PREVIEW_BACK_AT = 20_500;
 const AMBIENCE_ORDER: Ambience[] = ['forest', 'rain', 'quiet'];
 
 type Finished = {
@@ -234,6 +257,8 @@ export default function App() {
         setSettings({ defaultSpecies: species, defaultTechniqueId: t.id });
       }
 
+      window.scrollTo({ top: 0, behavior: 'auto' });
+
       const current = getStore().settings;
       ambience.current = createAmbience();
       void ambience.current.start(current.ambience, current.volume);
@@ -274,6 +299,31 @@ export default function App() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [start, togglePause]);
+
+  /* The preview acts out leaving the tab, because that is the part a stranger has
+     to see to understand the product. It really pauses: nothing here is faked. */
+  useEffect(() => {
+    if (!session?.preview) return;
+    const away = setTimeout(() => {
+      const current = sessionRef.current;
+      if (!current || current.status !== 'running') return;
+      setSession(pauseSession(current, Date.now(), 'away'));
+      setAway(true);
+      ambience.current?.suspend();
+    }, PREVIEW_AWAY_AT);
+    const back = setTimeout(() => {
+      const current = sessionRef.current;
+      if (!current || current.status !== 'paused') return;
+      setSession(resumeSession(current, Date.now()));
+      setAway(false);
+      ambience.current?.resume();
+    }, PREVIEW_BACK_AT);
+    return () => {
+      clearTimeout(away);
+      clearTimeout(back);
+    };
+    /* Deliberately not keyed on status: the pause itself must not restart the script. */
+  }, [session?.preview, session?.startedAt]);
 
   /* Session mode: the page darkens, everything but the plant and the time fades. */
   useEffect(() => {
@@ -376,16 +426,23 @@ export default function App() {
             {finished && (
               <div className="done-note" role="status">
                 <p className="done-line">
-                  {finished.completed
-                    ? `Done. ${finished.minutes} minutes.`
-                    : `${finished.minutes} minutes. It counts.`}
+                  {finished.preview
+                    ? 'That was the thirty-second version.'
+                    : finished.completed
+                      ? `Done. ${finished.minutes} minutes.`
+                      : `${finished.minutes} minutes. It counts.`}
                 </p>
                 {finished.flowtimeBreak !== null && (
                   <p className="faint">
                     Flowtime suggests a {finished.flowtimeBreak} minute break now.
                   </p>
                 )}
-                {finished.preview && <p className="faint">That was a preview. Nothing was kept.</p>}
+                {finished.preview && (
+                  <p className="faint">
+                    A real session runs at real speed, and the plant is kept. Nothing from this
+                    one was.
+                  </p>
+                )}
                 {finished.plantId && (
                   <button
                     type="button"
@@ -451,6 +508,20 @@ export default function App() {
               Start
             </button>
 
+            <button
+              type="button"
+              className="btn btn-quiet centred"
+              onClick={() =>
+                start({
+                  technique: PREVIEW_TECHNIQUE,
+                  speed: scheduleMs(expandSchedule(PREVIEW_TECHNIQUE)) / PREVIEW_MS,
+                  preview: true,
+                })
+              }
+            >
+              Preview a session — thirty seconds
+            </button>
+
             <SoundSettings
               ambience={settings.ambience}
               volume={settings.volume}
@@ -495,7 +566,6 @@ export default function App() {
           onRun={(t) => {
             setTechniqueId(t.id);
             start({ technique: t });
-            window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
           }}
           onPlan={() => window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' })}
         />
