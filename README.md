@@ -77,23 +77,50 @@ NEXT_PUBLIC_SITE_URL=https://<your-production-url>
 It is used only to build absolute Open Graph URLs. There is no `.env.local` to pull,
 no key to rotate and nothing in this repository that needs protecting.
 
-## To go live
+## Live
 
-None of this has been done, and the tooling assumed by the usual recipe is not here.
-Checked on this machine: no `gh` on PATH and nothing under `winget list --id GitHub.cli`,
-no global `vercel`, no `~/.vercel`, no `%APPDATA%\GitHub CLI`, and no git remote on this
-repository.
+**<https://ugaao.vercel.app>**
 
-The Vercel account itself is fine. It is the team `aliasgherbs-projects`, the same one
-that hosts `ruko-zara`. There is no `ugaao` project in it yet.
+Deployed from this folder on 2026-12-20, to the Vercel team `aliasgherbs-projects` —
+the same account that hosts `ruko-zara`. The upload goes straight from disk, so there is
+no GitHub repository behind it and none is required.
 
-### 1. The GitHub repository, by hand
+To redeploy after a change, from the project root:
 
-There is no GitHub CLI and no token, so the repository has to be created in the browser:
-open <https://github.com/new>, name it `ugaao`, make it private, and create it **empty** —
-no README, no `.gitignore`, no licence, or the first push will be rejected.
+```powershell
+vercel --prod --yes
+```
 
-Then, from the project root. Note the branch here is `master`, not `main`:
+### What was checked on the live site
+
+- `/`, `/about`, `/ways/pomodoro` and `/ways/kaizen` all answer 200; an id that does not
+  exist, such as `/ways/not-a-real-method`, answers a real **404** rather than a soft one.
+  That is what turning `cacheComponents` off bought, and it holds in production.
+- `/manifest.webmanifest`, `/icon.svg` and `/opengraph-image` all serve.
+- Seven resources on load, **no third-party hosts**, and still seven after running a whole
+  session through to the end: nothing is fetched once the page is up.
+- No console output of any kind.
+- A preview session ran end to end — phase, counting clock, progress arc, a plant drawing
+  itself, and the favicon swapping to a generated PNG — then stopped cleanly and wrote
+  nothing to `localStorage`, which is what "this one is not kept" is supposed to mean.
+
+### `NEXT_PUBLIC_SITE_URL` is deliberately not set
+
+The fallback in `app/layout.tsx` is `https://ugaao.vercel.app`, which is exactly the
+production host Vercel assigned. The Open Graph tag on the live page already reads
+`https://ugaao.vercel.app/opengraph-image`, so setting the variable would change nothing.
+It is worth setting only if the site ever moves to a custom domain:
+
+```powershell
+vercel env add NEXT_PUBLIC_SITE_URL production
+```
+
+## Still to do
+
+**A GitHub repository.** There is no `gh` on this machine and no token, so the repo has
+to be made by hand: open <https://github.com/new>, name it `ugaao`, private, and create it
+**empty** — no README, no `.gitignore`, no licence, or the first push is rejected. Then,
+noting that the branch here is `master` and not `main`:
 
 ```powershell
 git remote add origin https://github.com/<your-username>/ugaao.git
@@ -103,42 +130,12 @@ git remote add origin https://github.com/<your-username>/ugaao.git
 git push -u origin master
 ```
 
-### 2. Vercel, with npx
+Vercel does not need this. It is for the code having somewhere to live.
 
-No global install is needed — `npx` runs the CLI straight from the registry:
+**One real twenty-five minute session.** Open the live URL, pick a plant, start, and stay
+in the tab — then leave it for half a minute to watch the plant droop and the clock hold.
+Nothing but a person can finish that: the app pauses for an unattended browser on purpose,
+which is the one part of it that cannot be tested automatically.
 
-```powershell
-npx vercel login
-```
-
-```powershell
-npx vercel link --yes --project ugaao
-```
-
-```powershell
-npx vercel --prod
-```
-
-### 3. The one environment variable
-
-Take the production URL that `--prod` prints, then set `NEXT_PUBLIC_SITE_URL` to it and
-redeploy, so the Open Graph image and the canonical URL point at the real host rather
-than the `ugaao.vercel.app` fallback baked into `app/layout.tsx`:
-
-```powershell
-npx vercel env add NEXT_PUBLIC_SITE_URL production
-```
-
-```powershell
-npx vercel --prod
-```
-
-It is not a secret. It is a public URL, and it is the only environment variable this
-project has.
-
-### 4. Then actually use it
-
-Open the production URL, pick a plant, and run one real twenty-five minute session end to
-end — staying in the tab, then deliberately leaving it for half a minute to watch the
-plant droop and the clock hold. That last part has never been seen through to completion
-by anything but a human, because the app pauses for an unattended browser by design.
+**A real phone.** The responsive pass was done on emulated viewports from 360px up, never
+on actual hardware.
