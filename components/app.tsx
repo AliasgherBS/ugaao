@@ -111,8 +111,12 @@ export default function App() {
   const [panel, setPanel] = useState<'none' | 'recommender' | 'builder'>('none');
   const [importError, setImportError] = useState<string | null>(null);
   const [shared, setShared] = useState<PlantRecord | null>(null);
+  /* A mirror of the session for callbacks that outlive a render — the presence
+     watcher and the one-second tick. Written in an effect, never during render. */
   const sessionRef = useRef<Session | null>(null);
-  sessionRef.current = session;
+  useEffect(() => {
+    sessionRef.current = session;
+  }, [session]);
 
   const ambience = useRef<AmbienceController | null>(null);
   const favicon = useRef<FaviconController | null>(null);
@@ -347,6 +351,9 @@ export default function App() {
       return;
     }
     favicon.current?.update(resolved.progress, session?.status === 'paused');
+    /* The progress number is the dependency, not the object it came from: `resolved`
+       is rebuilt every tick and would redraw the icon sixty times a minute. */
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [running, resolved?.progress, session?.status]);
 
   useEffect(() => {

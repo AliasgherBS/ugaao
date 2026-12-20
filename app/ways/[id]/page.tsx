@@ -5,6 +5,10 @@ import { TECHNIQUES } from '../../../lib/techniques.ts';
 
 type Params = { params: Promise<{ id: string }> };
 
+/* The eleven ids are the only ones there will ever be, so anything else is a 404
+   rather than a server render. */
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return TECHNIQUES.map((t) => ({ id: t.id }));
 }
