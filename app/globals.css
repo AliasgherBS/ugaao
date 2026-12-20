@@ -871,3 +871,130 @@ p {
   font-size: 14px;
   padding: 2px 0;
 }
+
+/* ---------- the garden, §8.2 ---------- */
+
+.stats-strip {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.garden-day {
+  margin-bottom: 20px;
+}
+
+.garden-day-label {
+  margin-bottom: 6px;
+}
+
+.garden-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.garden-plant {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  padding: 4px;
+  transition:
+    border-color 160ms var(--ease),
+    transform 160ms var(--ease);
+}
+
+.garden-plant:hover {
+  border-color: var(--leaf);
+}
+
+.garden-plant:active {
+  transform: scale(0.98);
+}
+
+.garden-min {
+  position: absolute;
+  right: 7px;
+  bottom: 5px;
+  font-size: 11px;
+}
+
+.garden-unit {
+  opacity: 0.7;
+}
+
+.garden-empty,
+.garden-note {
+  text-align: center;
+}
+
+.garden-note {
+  margin-top: 16px;
+}
+
+.garden-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.import-btn {
+  cursor: pointer;
+}
+
+@media (min-width: 768px) {
+  .garden-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .garden-grid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+/* ---------- the share sheet ---------- */
+
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: rgb(0 0 0 / 45%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.sheet {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 20px;
+  width: 100%;
+  max-width: 360px;
+  text-align: center;
+}
+
+.sheet-plant {
+  height: 220px;
+  margin-bottom: 8px;
+}
+
+.sheet-minutes {
+  font-size: 24px;
+  margin-bottom: 2px;
+}
+
+.sheet-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}

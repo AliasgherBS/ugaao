@@ -14,6 +14,8 @@ import SessionControls from './session-controls.tsx';
 import ThemeToggle from './theme-toggle.tsx';
 import SoundSettings from './sound-settings.tsx';
 import Library from './library.tsx';
+import Garden from './garden.tsx';
+import ShareCard from './share-card.tsx';
 import Recommender from './recommender.tsx';
 import CustomTechnique from './custom-technique.tsx';
 import { Leaf } from './icons.tsx';
@@ -21,9 +23,11 @@ import {
   addPlant,
   getStore,
   isPersistent,
+  replaceStore,
   setSettings,
   wasCorrupt,
 } from '../lib/client/store.ts';
+import { download, importInto, toFile } from '../lib/client/garden-file.ts';
 import { useFlushOnHide, useMounted, useStore } from '../lib/client/use-store.ts';
 import {
   awayOutlastedPhase,
@@ -82,6 +86,8 @@ export default function App() {
   const [finished, setFinished] = useState<Finished | null>(null);
   const [away, setAway] = useState(false);
   const [panel, setPanel] = useState<'none' | 'recommender' | 'builder'>('none');
+  const [importError, setImportError] = useState<string | null>(null);
+  const [shared, setShared] = useState<PlantRecord | null>(null);
   const sessionRef = useRef<Session | null>(null);
   sessionRef.current = session;
 
@@ -380,6 +386,18 @@ export default function App() {
                   </p>
                 )}
                 {finished.preview && <p className="faint">That was a preview. Nothing was kept.</p>}
+                {finished.plantId && (
+                  <button
+                    type="button"
+                    className="link-btn centred"
+                    onClick={() => {
+                      const p = getStore().garden.find((x) => x.id === finished.plantId);
+                      if (p) setShared(p);
+                    }}
+                  >
+                    Save a card for this one
+                  </button>
+                )}
                 {!finished.preview && finished.minutes < 1 && (
                   <p className="faint">Too short to record. Nothing was added to the garden.</p>
                 )}
@@ -451,6 +469,28 @@ export default function App() {
       </section>
 
       <div className={running ? 'sections dimmed' : 'sections'} aria-hidden={running}>
+        <Garden
+          garden={store.garden}
+          stats={store.stats}
+          custom={store.customTechniques}
+          onPick={setShared}
+          onExport={() => download(toFile(getStore()))}
+          onImport={async (file) => {
+            setImportError(null);
+            try {
+              const result = importInto(getStore(), await file.text());
+              if (!result.ok) {
+                setImportError(result.message);
+                return;
+              }
+              replaceStore(result.store);
+            } catch {
+              setImportError('That file did not look right. Nothing changed.');
+            }
+          }}
+          importError={importError}
+        />
+
         <Library
           onRun={(t) => {
             setTechniqueId(t.id);
@@ -460,6 +500,10 @@ export default function App() {
           onPlan={() => window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' })}
         />
       </div>
+
+      {shared && (
+        <ShareCard plant={shared} custom={store.customTechniques} onClose={() => setShared(null)} />
+      )}
     </div>
   );
 }
