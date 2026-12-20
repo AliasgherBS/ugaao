@@ -381,8 +381,10 @@ p {
 
 .plant-stage {
   position: relative;
-  height: 46vh;
-  min-height: 240px;
+  /* Shorter than the 55% in §8.2 on a phone, because §16.2 asks for Start above the
+     fold at every size and that requirement wins. */
+  height: 34vh;
+  min-height: 165px;
   max-height: 420px;
   display: flex;
   align-items: flex-end;
@@ -997,4 +999,85 @@ p {
   justify-content: center;
   flex-wrap: wrap;
   margin-top: 14px;
+}
+
+/* ---------- the about page ---------- */
+
+.prose {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 16px 0 40px;
+}
+
+.prose h1 {
+  font-size: 32px;
+  margin-bottom: 18px;
+}
+
+.prose h2 {
+  font-size: 20px;
+  margin: 32px 0 10px;
+}
+
+.prose p {
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--text-soft);
+  margin-bottom: 14px;
+}
+
+.prose strong {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.honesty {
+  border-left: 2px solid var(--leaf);
+  padding-left: 14px;
+  color: var(--text) !important;
+  font-size: 17px !important;
+}
+
+@media (min-width: 480px) {
+  .plant-stage {
+    height: 40vh;
+    min-height: 220px;
+  }
+}
+
+@media (min-width: 768px) {
+  .plant-stage {
+    /* 42vh rather than the 55% of §8.2: on a 900px-tall laptop the taller stage
+       pushed Start to within six pixels of the fold, and §16.2 wins. */
+    height: 42vh;
+    max-height: 380px;
+  }
+}
+
+/* §16.2 again: the stage is the only thing that can give way on a short window,
+   so it gives way. A 1024x768 laptop and a 360x640 phone both keep Start in view. */
+@media (max-height: 860px) {
+  .plant-stage {
+    height: 32vh;
+    min-height: 150px;
+  }
+}
+
+@media (max-height: 700px) {
+  .plant-stage {
+    height: 26vh;
+    min-height: 120px;
+  }
+  .idle {
+    gap: 10px;
+  }
+}
+
+@media (max-width: 479px) {
+  .idle {
+    gap: 10px;
+  }
+  .topbar {
+    height: 50px;
+  }
 }
